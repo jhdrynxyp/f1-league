@@ -510,9 +510,10 @@
     </div>
   </div>
 
+  <button id="finaleCloseFixed" aria-label="Close" style="display:none;position:fixed;top:12px;right:12px;z-index:60;width:40px;height:40px;" class="rounded-full bg-black/70 border border-white/30 text-white text-lg font-bold cursor-pointer flex items-center justify-center">✕</button>
   <!-- FINALE MODAL (shown when the season is complete) -->
-  <div id="finaleOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
-    <div class="finale-card carbon-panel border border-amber-400/40 rounded-2xl max-w-3xl w-full overflow-hidden shadow-[0_0_70px_rgba(225,6,0,0.35)]">
+  <div id="finaleOverlay" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/80 backdrop-blur-md p-3 sm:p-4 overflow-y-auto" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
+    <div class="finale-card carbon-panel border border-amber-400/40 rounded-2xl max-w-3xl w-full overflow-hidden shadow-[0_0_70px_rgba(225,6,0,0.35)] m-auto">
       <div class="checkered-strip h-3 w-full border-b border-white/15"></div>
       <div class="p-6 sm:p-8 relative">
         <div class="flex items-start justify-between gap-4">
@@ -627,7 +628,17 @@
         maxPointsPerRace: 25, // most seasonal points one player can earn in a race (used by the title-race maths)
         backup: true // use the embedded copy below if the sheet can't be reached
       },
-      
+      {
+        year: 2027,
+        results: '',      // "Race History 2027" tab, published as CSV
+        stewards: '',     // optional
+        calendar: '',     // optional
+        constructors: '', // optional "Constructor Teams" tab
+        submissions: '',  // optional: TIMESTAMP + NAME tab of the form responses
+        picks: '',        // optional: PLAYER, CHAMPION, ROOKIE tab for "Predict the champion"
+        finale: '',       // last race, only if there is no calendar tab
+        maxPointsPerRace: 25
+      },
     ];
     SEASONS.sort((x, y) => x.year - y.year);
 
@@ -1295,6 +1306,9 @@ QATAR,Hiro Yuki,6,4`;
     const closeFinaleBtn = document.getElementById('closeFinaleBtn');
     const finaleInspectBtn = document.getElementById('finaleInspectBtn');
     const finaleReplayBtn = document.getElementById('finaleReplayBtn');
+    document.getElementById('finaleCloseFixed').addEventListener('click', () => hideFinale());
+    finaleOverlay.addEventListener('click', (e) => { if (e.target === finaleOverlay) hideFinale(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideFinale(); });
 
     const pillButtons = [];
     const leaderboardRowMap = new Map();
@@ -1328,10 +1342,12 @@ QATAR,Hiro Yuki,6,4`;
     function showFinale() {
       finaleOverlay.classList.remove('hidden');
       finaleOverlay.classList.add('flex');
+      document.getElementById('finaleCloseFixed').style.display = 'flex';
     }
     function hideFinale() {
       finaleOverlay.classList.add('hidden');
       finaleOverlay.classList.remove('flex');
+      document.getElementById('finaleCloseFixed').style.display = 'none';
     }
 
     /**
