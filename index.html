@@ -13,7 +13,7 @@
     } } } };
     var THEMES = [
       { id: 'ferrari',  name: 'Ferrari',      ac: '225 6 0',    hi: '255 24 18',  soft: '255 77 77',   ac2: '255 210 0' },
-      { id: 'mclaren',  name: 'McLaren',      ac: '232 106 0',  hi: '255 135 20', soft: '255 168 80',  ac2: '71 199 252' },
+      { id: 'mclaren',  name: 'McLaren',      ac: '255 128 0',  hi: '255 153 51', soft: '255 176 90',  ac2: '255 176 90', sw: '10 10 10' },
       { id: 'mercedes', name: 'Mercedes',     ac: '0 161 155',  hi: '0 200 190',  soft: '80 230 215',  ac2: '192 192 205' },
       { id: 'redbull',  name: 'Red Bull',     ac: '30 65 255',  hi: '70 100 255', soft: '130 160 255', ac2: '255 24 1' },
       { id: 'aston',    name: 'Aston Martin', ac: '0 132 107',  hi: '0 170 140',  soft: '70 220 180',  ac2: '205 220 0' },
@@ -5253,7 +5253,7 @@ QATAR,Hiro Yuki,6,4`;
         const it = h('button', 'flex items-center gap-2.5 w-full text-left px-3 py-2 font-rajdhani text-sm font-bold cursor-pointer ' + (t.id === cur ? 'bg-white/10 text-white' : 'text-zinc-300 hover:bg-white/10'), '');
         it.type = 'button';
         const sw = h('span', 'inline-block w-4 h-4 rounded-full border border-white/30', '');
-        sw.style.background = `linear-gradient(135deg, rgb(${t.ac}) 55%, rgb(${t.ac2}) 55%)`;
+        sw.style.background = `linear-gradient(135deg, rgb(${t.ac}) 55%, rgb(${t.sw || t.ac2}) 55%)`;
         it.appendChild(sw);
         it.appendChild(h('span', '', t.name));
         it.addEventListener('click', (e) => {
