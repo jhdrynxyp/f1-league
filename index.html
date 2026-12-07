@@ -5,12 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>F1 Prediction League</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: {
+      accent: 'rgb(var(--ac) / <alpha-value>)',
+      accenthi: 'rgb(var(--achi) / <alpha-value>)',
+      accentsoft: 'rgb(var(--acsoft) / <alpha-value>)'
+    } } } };
+    var THEMES = [
+      { id: 'ferrari',  name: 'Ferrari',      ac: '225 6 0',    hi: '255 24 18',  soft: '255 77 77',   ac2: '255 210 0' },
+      { id: 'mclaren',  name: 'McLaren',      ac: '232 106 0',  hi: '255 135 20', soft: '255 168 80',  ac2: '71 199 252' },
+      { id: 'mercedes', name: 'Mercedes',     ac: '0 161 155',  hi: '0 200 190',  soft: '80 230 215',  ac2: '192 192 205' },
+      { id: 'redbull',  name: 'Red Bull',     ac: '30 65 255',  hi: '70 100 255', soft: '130 160 255', ac2: '255 24 1' },
+      { id: 'aston',    name: 'Aston Martin', ac: '0 132 107',  hi: '0 170 140',  soft: '70 220 180',  ac2: '205 220 0' },
+      { id: 'alpine',   name: 'Alpine',       ac: '0 144 208',  hi: '20 170 235', soft: '255 135 188', ac2: '255 135 188' }
+    ];
+    function applyTheme(id) {
+      var t = THEMES.filter(function (x) { return x.id === id; })[0] || THEMES[0];
+      var r = document.documentElement.style;
+      r.setProperty('--ac', t.ac); r.setProperty('--achi', t.hi); r.setProperty('--acsoft', t.soft); r.setProperty('--ac2', t.ac2);
+      return t;
+    }
+    function acRGBA(a, v) {
+      var c = getComputedStyle(document.documentElement).getPropertyValue('--' + (v || 'ac')).trim().split(/\s+/);
+      return 'rgba(' + c.join(',') + ',' + a + ')';
+    }
+    try { applyTheme(localStorage.getItem('f1league.theme') || 'ferrari'); } catch (e) { applyTheme('ferrari'); }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --f1-red: #e10600;
+      --f1-red: rgb(var(--ac));
+      --ac: 225 6 0; --achi: 255 24 18; --acsoft: 255 77 77; --ac2: 0 210 190;
       --f1-bg: #0b0b0f;
       --f1-panel: #14141c;
       --f1-card: #1c1c26;
@@ -46,8 +73,8 @@
     .carbon-bg {
       background-color: #0b0b0f;
       background-image:
-        radial-gradient(circle at 18% 12%, rgba(225, 6, 0, 0.12), transparent 36%),
-        radial-gradient(circle at 85% 88%, rgba(0, 210, 190, 0.08), transparent 40%),
+        radial-gradient(circle at 18% 12%, rgb(var(--ac)/0.12), transparent 36%),
+        radial-gradient(circle at 85% 88%, rgb(var(--ac2)/0.08), transparent 40%),
         linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
@@ -65,7 +92,7 @@
       position: absolute;
       bottom: 0; left: 0; right: 0;
       height: 2px;
-      background: linear-gradient(90deg, #e10600 0%, #ff4d4d 35%, rgba(255, 255, 255, 0.15) 70%, transparent 100%);
+      background: linear-gradient(90deg, rgb(var(--ac)) 0%, rgb(var(--acsoft)) 35%, rgba(255, 255, 255, 0.15) 70%, transparent 100%);
     }
 
     .checkered-strip {
@@ -126,7 +153,7 @@
       .compact-th { padding-left: 8px !important; padding-right: 8px !important; }
     }
     .nav-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
-    .nav-btn.active { background: #e10600; border-color: #e10600; color: #fff; box-shadow: 0 0 14px rgba(225, 6, 0, 0.45); }
+    .nav-btn.active { background: rgb(var(--ac)); border-color: rgb(var(--ac)); color: #fff; box-shadow: 0 0 14px rgb(var(--ac)/0.45); }
     .season-btn {
       padding: 5px 11px;
       border-radius: 6px;
@@ -141,13 +168,13 @@
       transition: background 0.2s, color 0.2s;
     }
     .season-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
-    .season-btn.active { background: #e10600; color: #fff; box-shadow: 0 0 12px rgba(225, 6, 0, 0.45); }
+    .season-btn.active { background: rgb(var(--ac)); color: #fff; box-shadow: 0 0 12px rgb(var(--ac)/0.45); }
     .player-link { cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color 0.15s, color 0.15s; }
     .player-link:hover, .player-link:focus-visible { text-decoration-color: currentColor; color: #fff; outline: none; }
     .telemetry-scroll::-webkit-scrollbar { width: 5px; }
     .telemetry-scroll::-webkit-scrollbar-track { background: rgba(11, 11, 15, 0.6); border-radius: 999px; }
     .telemetry-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 999px; }
-    .telemetry-scroll::-webkit-scrollbar-thumb:hover { background: #e10600; }
+    .telemetry-scroll::-webkit-scrollbar-thumb:hover { background: rgb(var(--ac)); }
 
     @keyframes leaderPulse {
       0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.65)); }
@@ -171,7 +198,7 @@
       <div id="headerStreak" class="pointer-events-none absolute inset-y-0 left-0 w-44 bg-gradient-to-r from-transparent via-red-600/25 to-transparent opacity-0"></div>
 
       <div class="flex items-center gap-3.5">
-        <div id="logoSecret" class="flex items-center justify-center bg-[#e10600] text-white font-orbitron font-black italic text-base sm:text-xl px-3 py-1.5 rounded-lg tracking-wider shadow-[0_0_20px_rgba(225,6,0,0.5)]">
+        <div id="logoSecret" class="flex items-center justify-center bg-accent text-white font-orbitron font-black italic text-base sm:text-xl px-3 py-1.5 rounded-lg tracking-wider shadow-[0_0_20px_rgb(var(--ac)/0.5)]">
           F1
         </div>
         <div class="border-l border-white/15 pl-3.5">
@@ -192,7 +219,8 @@
           <span class="font-orbitron text-[9px] tracking-widest text-zinc-500 uppercase">Season</span>
           <div id="seasonSwitch" class="flex gap-1"></div>
         </div>
-        <a id="submitCta" href="https://forms.gle/bTsqmT1jL5RV6xr27" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-lg text-[11px] font-orbitron font-bold uppercase tracking-wider bg-[#e10600] hover:bg-[#ff1812] text-white border border-red-400/40 transition shadow-[0_0_12px_rgba(225,6,0,0.4)] no-underline whitespace-nowrap">Submit Predictions ↗</a>
+        <div id="themePicker" class="relative"></div>
+        <a id="submitCta" href="https://forms.gle/bTsqmT1jL5RV6xr27" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-lg text-[11px] font-orbitron font-bold uppercase tracking-wider bg-accent hover:bg-accenthi text-white border border-accent/40 transition shadow-[0_0_12px_rgb(var(--ac)/0.4)] no-underline whitespace-nowrap">Submit Predictions ↗</a>
         <div id="deadlineChip" style="display:none" class="flex items-center gap-2.5 bg-[#101018] border border-white/10 rounded-lg px-3 py-1.5 no-underline">
           <span id="deadlineDot" class="w-2 h-2 rounded-full shrink-0 bg-zinc-500"></span>
           <div>
@@ -245,7 +273,7 @@
       <section class="lg:col-span-8 xl:col-span-9 carbon-panel rounded-xl p-3 sm:p-3.5 flex flex-col justify-between relative overflow-hidden min-h-[380px] lg:min-h-0">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-1 border-b border-white/10 text-xs shrink-0">
         <div id="roundBannerContainer" class="flex items-center gap-3 bg-[#101018] border border-white/10 rounded-lg pl-3 pr-2.5 py-1.5 min-w-0">
-          <span id="roundCounterBadge" class="font-orbitron text-[11px] font-bold tracking-widest text-[#e10600] whitespace-nowrap">ROUND 00 / --</span>
+          <span id="roundCounterBadge" class="font-orbitron text-[11px] font-bold tracking-widest text-accent whitespace-nowrap">ROUND 00 / --</span>
           <span id="roundNameDisplay" class="font-orbitron font-extrabold text-sm text-white tracking-wide uppercase truncate max-w-[220px] sm:max-w-[300px]">GRID FORMATION</span>
           <div class="w-6 h-6 rounded checkered-strip border border-white/15 opacity-75 shrink-0"></div>
         </div>
@@ -266,7 +294,7 @@
         <div id="chartWrapper" class="relative w-full flex-1 min-h-[320px] lg:min-h-0 overflow-hidden">
           <canvas id="telemetryCanvas" class="w-full h-full block rounded-lg cursor-crosshair"></canvas>
           <div id="playOverlay" style="display:none;position:absolute;left:62px;top:10px;justify-content:flex-start;pointer-events:none;z-index:10">
-            <button id="playOverlayBtn" class="flex items-center gap-2 bg-[#e10600] hover:bg-[#ff1812] text-white font-orbitron font-bold text-[11px] px-4 py-2 rounded-full tracking-wider uppercase shadow-[0_0_24px_rgba(225,6,0,0.55)] cursor-pointer" style="pointer-events:auto;white-space:nowrap">▶ Play season</button>
+            <button id="playOverlayBtn" class="flex items-center gap-2 bg-accent hover:bg-accenthi text-white font-orbitron font-bold text-[11px] px-4 py-2 rounded-full tracking-wider uppercase shadow-[0_0_24px_rgb(var(--ac)/0.55)] cursor-pointer" style="pointer-events:auto;white-space:nowrap">▶ Play season</button>
           </div>
 
           <div id="chartTooltip" class="pointer-events-none hidden absolute z-20 bg-[#0d0d14]/95 border border-white/20 rounded-lg px-3 py-2 shadow-2xl backdrop-blur-md text-xs min-w-[205px]">
@@ -302,7 +330,7 @@
       <aside class="lg:col-span-4 xl:col-span-3 carbon-panel rounded-xl p-3 flex flex-col justify-between max-h-[520px] lg:max-h-none lg:min-h-0 overflow-hidden">
         <div class="flex items-center justify-between border-b border-white/10 pb-2 mb-2 shrink-0">
           <div class="flex items-center gap-2">
-            <span class="w-1.5 h-4 bg-[#e10600] rounded-sm"></span>
+            <span class="w-1.5 h-4 bg-accent rounded-sm"></span>
             <h2 class="font-orbitron font-bold text-xs sm:text-sm tracking-wider uppercase text-white">
               Seasonal Standings
             </h2>
@@ -333,7 +361,7 @@
     <!-- BOTTOM CONTROLS -->
     <footer class="carbon-panel rounded-xl px-3.5 py-3 sm:px-5 flex flex-col gap-2.5 shrink-0">
       <div class="flex items-center gap-3 flex-wrap">
-        <button id="playPauseBtn" class="flex items-center gap-2 bg-[#e10600] hover:bg-[#ff1812] text-white font-orbitron font-bold text-xs px-4 py-2.5 rounded-full tracking-wider uppercase transition shadow-[0_0_16px_rgba(225,6,0,0.4)] cursor-pointer">
+        <button id="playPauseBtn" class="flex items-center gap-2 bg-accent hover:bg-accenthi text-white font-orbitron font-bold text-xs px-4 py-2.5 rounded-full tracking-wider uppercase transition shadow-[0_0_16px_rgb(var(--ac)/0.4)] cursor-pointer">
           <span id="playPauseIcon">▶</span>
           <span id="playPauseLabel">PLAY</span>
         </button>
@@ -348,7 +376,7 @@
           <button data-speed="2" class="speed-btn px-2.5 py-1 rounded-full font-orbitron text-[11px] font-bold text-zinc-400 hover:text-white transition cursor-pointer">2x</button>
         </div>
       </div>
-      <input id="roundScrubber" type="range" min="0" max="0" step="1" value="0" aria-label="Jump to round" style="width:100%;accent-color:#e10600;cursor:pointer">
+      <input id="roundScrubber" type="range" min="0" max="0" step="1" value="0" aria-label="Jump to round" style="width:100%;accent-color:rgb(var(--ac));cursor:pointer">
       <div id="roundPillsContainer" class="flex items-center gap-1 overflow-x-auto pb-1" style="scrollbar-width:thin"></div>
     </footer>
     </div>
@@ -357,7 +385,7 @@
     <section id="view-race" class="view-pane carbon-panel rounded-xl p-3 sm:p-5 flex-1 min-h-0 overflow-y-auto telemetry-scroll" style="display:none">
       <div class="flex flex-wrap items-end justify-between gap-3 mb-3">
         <div>
-          <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Race Leaderboard <span class="season-year text-[#e10600]"></span></h2>
+          <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Race Leaderboard <span class="season-year text-accent"></span></h2>
           <p id="raceSubtitle" class="text-xs text-zinc-400 mt-0.5"></p>
         </div>
         <div class="flex items-center gap-2">
@@ -365,7 +393,7 @@
             Grand Prix
             <select id="raceSelect" class="bg-[#101018] border border-white/15 rounded-md px-2 py-1.5 text-white font-rajdhani font-bold text-sm"></select>
           </label>
-          <button id="shareRecap" class="px-3 py-1.5 rounded-lg bg-[#e10600]/90 hover:bg-[#e10600] text-white font-orbitron font-bold text-[10px] uppercase tracking-wider cursor-pointer whitespace-nowrap" title="Download a recap image of this race">⬇ Recap card</button>
+          <button id="shareRecap" class="px-3 py-1.5 rounded-lg bg-accent/90 hover:bg-accent text-white font-orbitron font-bold text-[10px] uppercase tracking-wider cursor-pointer whitespace-nowrap" title="Download a recap image of this race">⬇ Recap card</button>
         </div>
       </div>
       <div id="raceTable"></div>
@@ -375,12 +403,12 @@
     <section id="view-season" class="view-pane carbon-panel rounded-xl p-3 sm:p-5 flex-1 min-h-0 overflow-y-auto telemetry-scroll" style="display:none">
       <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Seasonal Leaderboard <span class="season-year text-[#e10600]"></span></h2>
+          <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Seasonal Leaderboard <span class="season-year text-accent"></span></h2>
           <p id="seasonSubtitle" class="text-xs text-zinc-400 mt-0.5"></p>
         </div>
         <div class="flex gap-2">
           <button id="shareStandings" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white font-orbitron font-bold text-[10px] uppercase tracking-wider cursor-pointer" title="Download the standings as an image">⬇ Standings image</button>
-          <button id="shareChampion" class="px-3 py-1.5 rounded-lg bg-[#e10600]/90 hover:bg-[#e10600] text-white font-orbitron font-bold text-[10px] uppercase tracking-wider cursor-pointer" title="Download the champion / leader card as an image">⬇ Champion card</button>
+          <button id="shareChampion" class="px-3 py-1.5 rounded-lg bg-accent/90 hover:bg-accent text-white font-orbitron font-bold text-[10px] uppercase tracking-wider cursor-pointer" title="Download the champion / leader card as an image">⬇ Champion card</button>
         </div>
       </div>
       <div id="titleRace" class="mb-5"></div>
@@ -391,7 +419,7 @@
     <section id="view-teams" class="view-pane carbon-panel rounded-xl p-3 sm:p-5 flex-1 min-h-0 overflow-y-auto telemetry-scroll" style="display:none">
       <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Constructors' Championship <span class="season-year text-[#e10600]"></span></h2>
+          <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Constructors' Championship <span class="season-year text-accent"></span></h2>
           <p id="teamsSubtitle" class="text-xs text-zinc-400 mt-0.5"></p>
         </div>
         <button id="shareTeams" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white font-orbitron font-bold text-[10px] uppercase tracking-wider cursor-pointer" title="Download the constructors standings as an image">⬇ Constructors image</button>
@@ -402,7 +430,7 @@
     <!-- VIEW: RACE WINNERS -->
     <section id="view-winners" class="view-pane carbon-panel rounded-xl p-3 sm:p-5 flex-1 min-h-0 overflow-y-auto telemetry-scroll" style="display:none">
       <div class="mb-3">
-        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Race Winners <span class="season-year text-[#e10600]"></span></h2>
+        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Race Winners <span class="season-year text-accent"></span></h2>
         <p id="winnersSubtitle" class="text-xs text-zinc-400 mt-0.5"></p>
       </div>
       <div id="winTally" class="flex flex-wrap gap-2 mb-4"></div>
@@ -412,7 +440,7 @@
     <!-- VIEW: STEWARDS -->
     <section id="view-stewards" class="view-pane carbon-panel rounded-xl p-3 sm:p-5 flex-1 min-h-0 overflow-y-auto telemetry-scroll" style="display:none">
       <div class="mb-3">
-        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Stewards' Decisions <span class="season-year text-[#e10600]"></span></h2>
+        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Stewards' Decisions <span class="season-year text-accent"></span></h2>
         <p class="text-xs text-zinc-400 mt-0.5">Rulings, penalties and score adjustments</p>
       </div>
       <div id="stewardsBody"></div>
@@ -421,7 +449,7 @@
     <!-- VIEW: CALENDAR -->
     <section id="view-calendar" class="view-pane carbon-panel rounded-xl p-3 sm:p-5 flex-1 min-h-0 overflow-y-auto telemetry-scroll" style="display:none">
       <div class="mb-3">
-        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Race Calendar <span class="season-year text-[#e10600]"></span></h2>
+        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Race Calendar <span class="season-year text-accent"></span></h2>
         <p id="calendarSubtitle" class="text-xs text-zinc-400 mt-0.5"></p>
       </div>
       <div id="calendarBody"></div>
@@ -430,7 +458,7 @@
     <!-- VIEW: HEAD-TO-HEAD -->
     <section id="view-h2h" class="view-pane carbon-panel rounded-xl p-3 sm:p-5 flex-1 min-h-0 overflow-y-auto telemetry-scroll" style="display:none">
       <div class="mb-3">
-        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Head-to-Head <span class="season-year text-[#e10600]"></span></h2>
+        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Head-to-Head <span class="season-year text-accent"></span></h2>
         <p class="text-xs text-zinc-400 mt-0.5">Pick two players and compare their season</p>
       </div>
       <div id="h2hBody"></div>
@@ -439,7 +467,7 @@
     <!-- VIEW: WHAT-IF SIMULATOR -->
     <section id="view-sim" class="view-pane carbon-panel rounded-xl p-3 sm:p-5 flex-1 min-h-0 overflow-y-auto telemetry-scroll" style="display:none">
       <div class="mb-3">
-        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">What-If Simulator <span class="season-year text-[#e10600]"></span></h2>
+        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">What-If Simulator <span class="season-year text-accent"></span></h2>
         <p class="text-xs text-zinc-400 mt-0.5">Enter the points a player could score in the remaining races and see where the title ends up</p>
       </div>
       <div id="simBody"></div>
@@ -448,7 +476,7 @@
     <!-- VIEW: HALL OF FAME (all seasons) -->
     <section id="view-hof" class="view-pane carbon-panel rounded-xl p-3 sm:p-5 flex-1 min-h-0 overflow-y-auto telemetry-scroll" style="display:none">
       <div class="mb-3">
-        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Hall of Fame <span class="text-[#e10600]">· All Seasons</span></h2>
+        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Hall of Fame <span class="text-accent">· All Seasons</span></h2>
         <p id="hofSubtitle" class="text-xs text-zinc-400 mt-0.5"></p>
       </div>
       <div id="hofBody"></div>
@@ -457,7 +485,7 @@
     <!-- VIEW: SEASON ARCHIVE -->
     <section id="view-archive" class="view-pane carbon-panel rounded-xl p-3 sm:p-5 flex-1 min-h-0 overflow-y-auto telemetry-scroll" style="display:none">
       <div class="mb-3">
-        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Season Archive <span class="text-[#e10600]">· Champions &amp; Records</span></h2>
+        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Season Archive <span class="text-accent">· Champions &amp; Records</span></h2>
         <p class="text-xs text-zinc-400 mt-0.5">Every season's champion, awards, teams, champion picks and a recap for each player.</p>
       </div>
       <div id="archiveBody"></div>
@@ -466,7 +494,7 @@
     <!-- VIEW: HOW TO PLAY -->
     <section id="view-rules" class="view-pane carbon-panel rounded-xl p-3 sm:p-5 flex-1 min-h-0 overflow-y-auto telemetry-scroll" style="display:none">
       <div class="mb-3">
-        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">How to Play <span class="text-[#e10600]">· Rules &amp; Scoring</span></h2>
+        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">How to Play <span class="text-accent">· Rules &amp; Scoring</span></h2>
         <p class="text-xs text-zinc-400 mt-0.5">Everything a new player needs: how points work, when to submit, what the stewards can do, and how to earn badges.</p>
       </div>
       <div id="rulesBody" class="max-w-4xl"></div>
@@ -475,7 +503,7 @@
     <!-- VIEW: SEASON ROLLOVER CHECKLIST (hidden: open with #admin) -->
     <section id="view-admin" class="view-pane carbon-panel rounded-xl p-3 sm:p-5 flex-1 min-h-0 overflow-y-auto telemetry-scroll" style="display:none">
       <div class="mb-3">
-        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Season Checklist <span class="text-[#e10600]">· Admin</span></h2>
+        <h2 class="font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white">Season Checklist <span class="text-accent">· Admin</span></h2>
         <p class="text-xs text-zinc-400 mt-0.5">Checks a season's sheet links, tabs and column headers before you share the site. Not linked from the menu.</p>
       </div>
       <div id="adminBody"></div>
@@ -503,7 +531,7 @@
   <button id="finaleCloseFixed" aria-label="Close" style="display:none;position:fixed;top:12px;right:12px;z-index:60;width:40px;height:40px;" class="rounded-full bg-black/70 border border-white/30 text-white text-lg font-bold cursor-pointer flex items-center justify-center">✕</button>
   <!-- FINALE MODAL (shown when the season is complete) -->
   <div id="finaleOverlay" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/80 backdrop-blur-md p-3 sm:p-4 overflow-y-auto" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
-    <div class="finale-card carbon-panel border border-amber-400/40 rounded-2xl max-w-3xl w-full overflow-hidden shadow-[0_0_70px_rgba(225,6,0,0.35)] m-auto">
+    <div class="finale-card carbon-panel border border-amber-400/40 rounded-2xl max-w-3xl w-full overflow-hidden shadow-[0_0_70px_rgb(var(--ac)/0.35)] m-auto">
       <div class="checkered-strip h-3 w-full border-b border-white/15"></div>
       <div class="p-5 sm:p-8 relative" style="background:radial-gradient(ellipse at 50% 0%,rgba(251,191,36,.18),transparent 60%)">
         <div class="text-center">
@@ -538,7 +566,7 @@
         </div>
 
         <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <button id="finaleReplayBtn" class="px-5 py-2.5 rounded-full bg-[#e10600] hover:bg-[#ff1812] text-white font-orbitron font-bold text-xs tracking-wider uppercase transition shadow-[0_0_20px_rgba(225,6,0,0.45)] cursor-pointer">↺ Replay season</button>
+          <button id="finaleReplayBtn" class="px-5 py-2.5 rounded-full bg-accent hover:bg-accenthi text-white font-orbitron font-bold text-xs tracking-wider uppercase transition shadow-[0_0_20px_rgb(var(--ac)/0.45)] cursor-pointer">↺ Replay season</button>
           <button id="finaleInspectBtn" class="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white font-orbitron font-bold text-xs tracking-wider uppercase transition cursor-pointer">View chart</button>
         </div>
       </div>
@@ -1657,7 +1685,7 @@ QATAR,Hiro Yuki,6,4`;
         if (roundIdx < 0) {
           btn.className = 'px-2 py-1 rounded text-[10px] sm:text-[11px] font-orbitron font-bold transition border border-white/10 bg-[#12121a] text-zinc-500 cursor-pointer';
         } else if (idx === roundIdx) {
-          btn.className = 'px-2 py-1 rounded text-[10px] sm:text-[11px] font-orbitron font-bold transition border border-[#e10600] bg-[#e10600] text-white shadow-[0_0_12px_rgba(225,6,0,0.65)] scale-105 cursor-pointer';
+          btn.className = 'px-2 py-1 rounded text-[10px] sm:text-[11px] font-orbitron font-bold transition border border-accent bg-accent text-white shadow-[0_0_12px_rgb(var(--ac)/0.65)] scale-105 cursor-pointer';
         } else if (idx < roundIdx) {
           btn.className = 'px-2 py-1 rounded text-[10px] sm:text-[11px] font-orbitron font-bold transition border border-white/20 bg-white/10 text-zinc-200 hover:bg-white/20 cursor-pointer';
         } else {
@@ -1965,15 +1993,15 @@ QATAR,Hiro Yuki,6,4`;
         ctx.beginPath();
         ctx.moveTo(x, padTop);
         ctx.lineTo(x, padTop + plotH);
-        ctx.strokeStyle = isCurrent ? 'rgba(225, 6, 0, 0.45)' : isPassed ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.025)';
+        ctx.strokeStyle = isCurrent ? acRGBA(0.45) : isPassed ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.025)';
         ctx.lineWidth = isCurrent ? 1.5 : 1;
         ctx.stroke();
 
         if (isCurrent) {
           const grad = ctx.createLinearGradient(x - 16, 0, x + 16, 0);
-          grad.addColorStop(0, 'rgba(225,6,0,0)');
-          grad.addColorStop(0.5, 'rgba(225,6,0,0.12)');
-          grad.addColorStop(1, 'rgba(225,6,0,0)');
+          grad.addColorStop(0, acRGBA(0));
+          grad.addColorStop(0.5, acRGBA(0.12));
+          grad.addColorStop(1, acRGBA(0));
           ctx.fillStyle = grad;
           ctx.fillRect(x - 16, padTop, 32, plotH);
         }
@@ -2279,7 +2307,7 @@ QATAR,Hiro Yuki,6,4`;
         const col = h('div', '');
         col.appendChild(h('div', 'font-orbitron text-[10px] uppercase tracking-widest text-zinc-500 mb-1.5', g.title));
         g.items.forEach(([v, label]) => {
-          const b = h('button', 'block w-full text-left px-3 py-2.5 rounded-lg font-rajdhani font-bold text-[16px] cursor-pointer ' + (v === cur ? 'bg-[#e10600] text-white' : 'text-zinc-200 hover:bg-white/10'), label);
+          const b = h('button', 'block w-full text-left px-3 py-2.5 rounded-lg font-rajdhani font-bold text-[16px] cursor-pointer ' + (v === cur ? 'bg-accent text-white' : 'text-zinc-200 hover:bg-white/10'), label);
           b.addEventListener('click', () => showView(v));
           col.appendChild(b);
         });
@@ -2545,7 +2573,7 @@ QATAR,Hiro Yuki,6,4`;
 
       const card = h('div', 'rounded-xl border border-white/10 bg-[#14141c] p-4');
       const head = h('div', 'flex items-center gap-2 mb-2');
-      head.appendChild(h('span', 'w-1.5 h-4 bg-[#e10600] rounded-sm'));
+      head.appendChild(h('span', 'w-1.5 h-4 bg-accent rounded-sm'));
       head.appendChild(h('h3', 'font-orbitron font-bold text-xs tracking-wider uppercase text-white', 'Title race'));
       card.appendChild(head);
       host.appendChild(card);
@@ -2653,7 +2681,7 @@ QATAR,Hiro Yuki,6,4`;
 
         const card = h('div', 'rounded-xl border border-white/10 bg-[#171721] p-3.5');
         const top = h('div', 'flex items-center justify-between');
-        top.appendChild(h('span', 'font-orbitron text-[10px] font-bold tracking-widest text-[#e10600]', `ROUND ${String(gp.id).padStart(2, '0')}`));
+        top.appendChild(h('span', 'font-orbitron text-[10px] font-bold tracking-widest text-accent', `ROUND ${String(gp.id).padStart(2, '0')}`));
         if (tie) top.appendChild(h('span', 'font-orbitron text-[9px] font-bold text-sky-300 border border-sky-400/40 rounded px-1.5 py-0.5', 'TIED ON POINTS'));
         card.appendChild(top);
         card.appendChild(h('div', 'font-orbitron font-bold text-xs text-zinc-300 uppercase mt-1', gp.name));
@@ -2726,7 +2754,7 @@ QATAR,Hiro Yuki,6,4`;
       penalty: { label: 'Penalty',      stripe: 'bg-rose-400',    badge: 'text-rose-300 border-rose-400/40 bg-rose-500/10',          impact: 'text-rose-300' },
       warning: { label: 'Warning',      stripe: 'bg-amber-400',   badge: 'text-amber-300 border-amber-400/40 bg-amber-500/10',       impact: 'text-amber-300' },
       reinstated: { label: 'Reinstated', stripe: 'bg-sky-400',     badge: 'text-sky-300 border-sky-400/40 bg-sky-500/10',             impact: 'text-sky-300' },
-      dq:      { label: 'Disqualified', stripe: 'bg-[#e10600]',   badge: 'text-white border-[#e10600] bg-[#e10600]',                 impact: 'text-[#ff4d4d]' },
+      dq:      { label: 'Disqualified', stripe: 'bg-accent',   badge: 'text-white border-accent bg-accent',                 impact: 'text-accentsoft' },
       inactive:{ label: 'Inactive',     stripe: 'bg-zinc-500',    badge: 'text-zinc-300 border-white/20 bg-white/5',                 impact: 'text-zinc-500' },
       skipped: { label: 'Not applied',  stripe: 'bg-amber-400',   badge: 'text-amber-300 border-amber-400/40 bg-amber-500/10',       impact: 'text-amber-300' }
     };
@@ -2773,7 +2801,7 @@ QATAR,Hiro Yuki,6,4`;
         ['Bonus points', '+' + bonusTotal, 'text-emerald-300'],
         ['Penalty points', penaltyTotal ? '−' + Math.abs(penaltyTotal) : '0', 'text-rose-300'],
         ['Warnings', String(warnCount), 'text-amber-300'],
-        ['Disqualifications', String(dqCount), 'text-[#ff4d4d]']
+        ['Disqualifications', String(dqCount), 'text-accentsoft']
       ].forEach(([label, value, cls]) => {
         const tile = h('div', 'rounded-xl border border-white/10 bg-[#171721] px-3.5 py-3');
         tile.appendChild(h('div', 'font-orbitron text-[9px] uppercase tracking-widest text-zinc-500', label));
@@ -2794,7 +2822,7 @@ QATAR,Hiro Yuki,6,4`;
         defs.forEach(([k, label, n]) => {
           const on = stewardFilter === k;
           const b = h('button', 'px-3 py-1 rounded-full border font-orbitron text-[10px] font-bold uppercase tracking-wider cursor-pointer transition ' +
-            (on ? 'bg-[#e10600] border-[#e10600] text-white' : 'bg-white/5 border-white/15 text-zinc-300 hover:bg-white/10'), `${label} · ${n}`);
+            (on ? 'bg-accent border-accent text-white' : 'bg-white/5 border-white/15 text-zinc-300 hover:bg-white/10'), `${label} · ${n}`);
           b.addEventListener('click', () => { stewardFilter = k; paintChips(); paintList(); });
           chips.appendChild(b);
         });
@@ -2876,7 +2904,7 @@ QATAR,Hiro Yuki,6,4`;
           const list = groups.get(key);
           const gp = key >= 0 ? GRAND_PRIX_LIST[key] : null;
           const head = h('div', 'flex items-center gap-3 mt-5 mb-2');
-          head.appendChild(h('span', 'font-orbitron text-[10px] font-bold tracking-widest text-[#e10600]', gp ? `ROUND ${String(gp.id).padStart(2, '0')}` : key === -2 ? 'UPCOMING RACE' : 'RACE NOT RECOGNISED'));
+          head.appendChild(h('span', 'font-orbitron text-[10px] font-bold tracking-widest text-accent', gp ? `ROUND ${String(gp.id).padStart(2, '0')}` : key === -2 ? 'UPCOMING RACE' : 'RACE NOT RECOGNISED'));
           if (gp) head.appendChild(h('span', 'font-orbitron font-bold text-sm text-white uppercase', gp.name));
           else if (key === -2) head.appendChild(h('span', 'font-orbitron font-bold text-sm text-white uppercase', list[0].rp.pendingRace || ''));
           head.appendChild(h('span', 'flex-1 h-px bg-white/10'));
@@ -2933,7 +2961,7 @@ QATAR,Hiro Yuki,6,4`;
 
     const CAL_STATUS = {
       done:     { label: 'Completed',        chip: 'text-emerald-300 border-emerald-400/40 bg-emerald-500/10' },
-      next:     { label: 'Next race',        chip: 'text-white border-[#e10600] bg-[#e10600]' },
+      next:     { label: 'Next race',        chip: 'text-white border-accent bg-accent' },
       upcoming: { label: 'Upcoming',         chip: 'text-zinc-300 border-white/20 bg-white/5' },
       awaiting: { label: 'Awaiting results', chip: 'text-amber-300 border-amber-400/40 bg-amber-500/10' },
       tbc:      { label: 'Date TBC',         chip: 'text-zinc-400 border-white/15 bg-white/5' }
@@ -2951,7 +2979,7 @@ QATAR,Hiro Yuki,6,4`;
         span ? `${CAL_WEEKDAYS[start.getDay()]}–${CAL_WEEKDAYS[date.getDay()]}` : CAL_WEEKDAYS[date.getDay()]));
       box.appendChild(h('div', 'font-orbitron font-black text-white leading-none my-0.5 whitespace-nowrap ' + (big ? (span ? 'text-2xl' : 'text-3xl') : (span ? 'text-base' : 'text-xl')),
         span ? `${pad2(start.getDate())}–${pad2(date.getDate())}` : pad2(date.getDate())));
-      box.appendChild(h('div', 'font-orbitron text-[9px] tracking-widest text-[#ff4d4d] whitespace-nowrap',
+      box.appendChild(h('div', 'font-orbitron text-[9px] tracking-widest text-accentsoft whitespace-nowrap',
         span && start.getMonth() !== date.getMonth() ? `${mon3(start)}–${mon3(date)}` : mon3(date)));
       return box;
     }
@@ -2960,7 +2988,7 @@ QATAR,Hiro Yuki,6,4`;
       const next = r.status === 'next';
       const base = 'flex items-stretch gap-3 rounded-xl border transition ' + (big ? 'p-4 ' : 'p-3 ');
       const tone = next
-        ? 'border-[#e10600]/70 bg-gradient-to-r from-[#e10600]/20 via-[#1b1b26] to-[#14141d] shadow-[0_0_26px_rgba(225,6,0,0.25)]'
+        ? 'border-accent/70 bg-gradient-to-r from-accent/20 via-[#1b1b26] to-[#14141d] shadow-[0_0_26px_rgb(var(--ac)/0.25)]'
         : r.status === 'done' ? 'border-white/10 bg-[#14141c] opacity-85'
         : r.status === 'awaiting' ? 'border-amber-400/30 bg-[#1b1a16]'
         : 'border-white/10 bg-[#171721] hover:bg-[#1d1d29]';
@@ -2968,7 +2996,7 @@ QATAR,Hiro Yuki,6,4`;
       card.appendChild(dateBlock(r.date, big, r.start));
 
       const body = h('div', 'min-w-0 flex-1 flex flex-col justify-center');
-      body.appendChild(h('div', 'font-orbitron text-[10px] font-bold tracking-widest text-[#e10600]', r.roundLabel));
+      body.appendChild(h('div', 'font-orbitron text-[10px] font-bold tracking-widest text-accent', r.roundLabel));
       body.appendChild(h('div', 'font-orbitron font-bold text-white uppercase truncate ' + (big ? 'text-lg sm:text-xl mt-0.5' : 'text-[13px] mt-0.5'), r.name));
       if (r.extras.length) {
         const line = h('div', 'flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-xs text-zinc-400');
@@ -2991,7 +3019,7 @@ QATAR,Hiro Yuki,6,4`;
       const side = h('div', 'shrink-0 flex flex-col items-end justify-between gap-2');
       const st = CAL_STATUS[r.status];
       side.appendChild(h('span', 'px-2 py-0.5 rounded-full border font-orbitron text-[9px] font-bold uppercase tracking-wider whitespace-nowrap ' + st.chip, st.label));
-      if (r.countdown) side.appendChild(h('span', 'font-orbitron font-bold tabular-nums text-[#ff4d4d] ' + (big ? 'text-base' : 'text-[11px]'), r.countdown));
+      if (r.countdown) side.appendChild(h('span', 'font-orbitron font-bold tabular-nums text-accentsoft ' + (big ? 'text-base' : 'text-[11px]'), r.countdown));
       side.appendChild(h('span', 'text-[11px] font-rajdhani font-bold text-zinc-500', 'Details ›'));
       card.appendChild(side);
       card.classList.add('cursor-pointer');
@@ -3249,7 +3277,7 @@ QATAR,Hiro Yuki,6,4`;
 
       // progress bar
       const bar = h('div', 'h-1.5 rounded-full bg-white/10 overflow-hidden mb-4');
-      const fill = h('div', 'h-full rounded-full bg-gradient-to-r from-[#e10600] to-[#ff6b5e]');
+      const fill = h('div', 'h-full rounded-full bg-gradient-to-r from-accent to-accentsoft');
       fill.style.width = `${races.length ? Math.round((done / races.length) * 100) : 0}%`;
       bar.appendChild(fill);
       host.appendChild(bar);
@@ -3273,7 +3301,7 @@ QATAR,Hiro Yuki,6,4`;
 
       const nextRace = races.find((r) => r.status === 'next');
       if (nextRace) {
-        host.appendChild(h('div', 'font-orbitron text-[11px] font-bold tracking-[0.2em] uppercase text-[#ff4d4d] mb-2', 'Next up'));
+        host.appendChild(h('div', 'font-orbitron text-[11px] font-bold tracking-[0.2em] uppercase text-accentsoft mb-2', 'Next up'));
         host.appendChild(raceCard(nextRace, true));
       }
       section('Upcoming', races.filter((r) => r.status === 'upcoming' || r.status === 'awaiting' || r.status === 'tbc'));
@@ -3373,7 +3401,7 @@ QATAR,Hiro Yuki,6,4`;
       const top = h('div', 'flex items-start gap-4 pr-10');
       top.appendChild(dateBlock(r.date, true, r.start));
       const tt = h('div', 'min-w-0 flex-1');
-      tt.appendChild(h('div', 'font-orbitron text-[10px] font-bold tracking-widest text-[#e10600]', r.roundLabel));
+      tt.appendChild(h('div', 'font-orbitron text-[10px] font-bold tracking-widest text-accent', r.roundLabel));
       const title = h('h3', 'font-orbitron font-black text-xl sm:text-2xl text-white uppercase mt-0.5 leading-tight', r.name);
       title.id = 'raceModalTitle';
       tt.appendChild(title);
@@ -3384,7 +3412,7 @@ QATAR,Hiro Yuki,6,4`;
       }
       const meta = h('div', 'flex flex-wrap items-center gap-2 mt-2');
       meta.appendChild(h('span', 'px-2 py-0.5 rounded-full border font-orbitron text-[9px] font-bold uppercase tracking-wider ' + st.chip, st.label));
-      if (r.countdown) meta.appendChild(h('span', 'font-orbitron font-bold text-sm text-[#ff4d4d]', r.countdown));
+      if (r.countdown) meta.appendChild(h('span', 'font-orbitron font-bold text-sm text-accentsoft', r.countdown));
       tt.appendChild(meta);
       if (r.deadline && r.completedIdx < 0) tt.appendChild(h('div', 'text-xs text-amber-300 mt-2', deadlineText(r)));
       top.appendChild(tt);
@@ -3396,7 +3424,7 @@ QATAR,Hiro Yuki,6,4`;
         body.appendChild(modalTitle('Race weekend schedule'));
         const box = h('div', 'rounded-xl border border-white/10 overflow-hidden');
         sess.forEach((x, i) => {
-          const row = h('div', 'flex items-center justify-between gap-3 px-3.5 py-2.5 ' + (i ? 'border-t border-white/5 ' : '') + (x.race ? 'bg-[#e10600]/10' : ''));
+          const row = h('div', 'flex items-center justify-between gap-3 px-3.5 py-2.5 ' + (i ? 'border-t border-white/5 ' : '') + (x.race ? 'bg-accent/10' : ''));
           row.appendChild(h('span', 'font-orbitron text-xs uppercase tracking-wide ' + (x.race ? 'font-bold text-white' : 'text-zinc-300'), x.label));
           const right = h('span', 'flex items-center gap-2 font-rajdhani font-bold text-[15px] text-zinc-100 text-right');
           right.appendChild(h('span', '', x.value));
@@ -3468,7 +3496,7 @@ QATAR,Hiro Yuki,6,4`;
       // actions
       const actions = h('div', 'flex flex-wrap items-center justify-end gap-2.5 mt-6');
       if (ci >= 0) {
-        const b = h('button', 'px-4 py-2 rounded-lg bg-[#e10600] hover:bg-[#ff1812] text-white font-orbitron font-bold text-[11px] tracking-wider uppercase cursor-pointer', 'Full race results');
+        const b = h('button', 'px-4 py-2 rounded-lg bg-accent hover:bg-accenthi text-white font-orbitron font-bold text-[11px] tracking-wider uppercase cursor-pointer', 'Full race results');
         b.addEventListener('click', () => {
           document.getElementById('raceSelect').value = String(ci);
           renderRaceView();
@@ -3618,7 +3646,7 @@ QATAR,Hiro Yuki,6,4`;
       top.appendChild(badge);
       const info = h('div', 'min-w-0');
       const seasonLine = h('div', 'flex items-center gap-2');
-      seasonLine.appendChild(h('span', 'font-orbitron text-[10px] font-bold tracking-widest text-[#e10600]', `${SEASON.year} SEASON`));
+      seasonLine.appendChild(h('span', 'font-orbitron text-[10px] font-bold tracking-widest text-accent', `${SEASON.year} SEASON`));
       if (ROOKIES.has(name)) seasonLine.appendChild(rookieChip());
       info.appendChild(seasonLine);
       const title = h('h3', 'font-orbitron font-black text-xl sm:text-2xl text-white uppercase leading-tight', name);
@@ -3716,7 +3744,7 @@ QATAR,Hiro Yuki,6,4`;
       }
 
       const actions = h('div', 'flex justify-end gap-2 mt-6');
-      const career = h('button', 'px-4 py-2 rounded-lg bg-[#e10600]/90 hover:bg-[#e10600] text-white font-orbitron font-bold text-[11px] tracking-wider uppercase cursor-pointer', 'Career profile');
+      const career = h('button', 'px-4 py-2 rounded-lg bg-accent/90 hover:bg-accent text-white font-orbitron font-bold text-[11px] tracking-wider uppercase cursor-pointer', 'Career profile');
       career.addEventListener('click', () => openCareerModal(name));
       actions.appendChild(career);
       const close = h('button', 'px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white font-orbitron font-bold text-[11px] tracking-wider uppercase cursor-pointer', 'Close');
@@ -4112,7 +4140,7 @@ QATAR,Hiro Yuki,6,4`;
       badge.style.backgroundColor = color;
       top.appendChild(badge);
       const info = h('div', 'min-w-0');
-      info.appendChild(h('div', 'font-orbitron text-[10px] font-bold tracking-widest text-[#e10600]', 'CAREER · ALL SEASONS'));
+      info.appendChild(h('div', 'font-orbitron text-[10px] font-bold tracking-widest text-accent', 'CAREER · ALL SEASONS'));
       const title = h('h3', 'font-orbitron font-black text-xl sm:text-2xl text-white uppercase leading-tight', name);
       title.id = 'playerModalTitle';
       info.appendChild(title);
@@ -4653,16 +4681,16 @@ QATAR,Hiro Yuki,6,4`;
       const c = cv.getContext('2d');
       c.fillStyle = '#0b0b0f'; c.fillRect(0, 0, W, Hh);
       let g = c.createRadialGradient(W * 0.15, 0, 0, W * 0.15, 0, W * 0.9);
-      g.addColorStop(0, 'rgba(225,6,0,0.35)'); g.addColorStop(1, 'rgba(225,6,0,0)');
+      g.addColorStop(0, acRGBA(0.35)); g.addColorStop(1, acRGBA(0));
       c.fillStyle = g; c.fillRect(0, 0, W, Hh);
       g = c.createRadialGradient(W, Hh, 0, W, Hh, W * 0.8);
-      g.addColorStop(0, 'rgba(0,210,190,0.14)'); g.addColorStop(1, 'rgba(0,210,190,0)');
+      g.addColorStop(0, acRGBA(0.14, 'ac2')); g.addColorStop(1, acRGBA(0, 'ac2'));
       c.fillStyle = g; c.fillRect(0, 0, W, Hh);
-      c.fillStyle = '#e10600'; c.fillRect(0, 0, W, 14);
+      c.fillStyle = acRGBA(1); c.fillRect(0, 0, W, 14);
       c.textBaseline = 'alphabetic'; c.textAlign = 'left';
       c.fillStyle = '#ffffff'; c.font = '900 44px Orbitron, Arial Black, sans-serif';
       c.fillText('F1 PREDICTION LEAGUE', 60, 112);
-      c.fillStyle = '#e10600'; c.font = '800 30px Orbitron, Arial, sans-serif';
+      c.fillStyle = acRGBA(1); c.font = '800 30px Orbitron, Arial, sans-serif';
       c.fillText(String(year || SEASON.year) + ' SEASON', 60, 160);
       c.fillStyle = '#a1a1aa'; c.font = '600 26px Rajdhani, Arial, sans-serif';
       c.fillText(subtitle, 60, 200);
@@ -5091,11 +5119,56 @@ QATAR,Hiro Yuki,6,4`;
       document.querySelectorAll('.season-year').forEach((e) => { e.textContent = SEASON.year; });
     }
 
+    function renderThemePicker() {
+      const box = document.getElementById('themePicker');
+      box.innerHTML = '';
+      const cur = (function () { try { return localStorage.getItem('f1league.theme') || 'ferrari'; } catch (e) { return 'ferrari'; } })();
+      const btn = h('button', 'flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-[#101018] border border-white/10 hover:bg-white/10 text-zinc-300 font-orbitron text-[10px] font-bold uppercase tracking-wider cursor-pointer', '');
+      btn.type = 'button';
+      btn.title = 'Change theme colours';
+      const dot = h('span', 'inline-block rounded-full', '');
+      dot.style.cssText = 'width:12px;height:12px;background:rgb(var(--ac))';
+      btn.appendChild(dot);
+      btn.appendChild(h('span', '', 'Theme'));
+      const menu = h('div', 'rounded-lg border border-white/15 bg-[#12121a] shadow-2xl overflow-hidden', '');
+      menu.id = 'themeMenu';
+      menu.style.cssText = 'display:none;position:fixed;min-width:170px;z-index:200';
+      THEMES.forEach((t) => {
+        const it = h('button', 'flex items-center gap-2.5 w-full text-left px-3 py-2 font-rajdhani text-sm font-bold cursor-pointer ' + (t.id === cur ? 'bg-white/10 text-white' : 'text-zinc-300 hover:bg-white/10'), '');
+        it.type = 'button';
+        const sw = h('span', 'inline-block w-4 h-4 rounded-full border border-white/30', '');
+        sw.style.background = `linear-gradient(135deg, rgb(${t.ac}) 55%, rgb(${t.ac2}) 55%)`;
+        it.appendChild(sw);
+        it.appendChild(h('span', '', t.name));
+        it.addEventListener('click', (e) => {
+          e.stopPropagation();
+          applyTheme(t.id);
+          try { localStorage.setItem('f1league.theme', t.id); } catch (err) { /* not saved */ }
+          menu.style.display = 'none';
+          renderThemePicker();
+          if (typeof draw === 'function') { try { draw(); } catch (err) { /* ignore */ } }
+        });
+        menu.appendChild(it);
+      });
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (menu.style.display !== 'none') { menu.style.display = 'none'; return; }
+        const r = btn.getBoundingClientRect();
+        menu.style.top = (r.bottom + 6) + 'px';
+        menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 178)) + 'px';
+        menu.style.display = 'block';
+      });
+      box.appendChild(btn);
+      box.appendChild(menu);
+    }
+    document.addEventListener('click', () => { const m = document.getElementById('themeMenu'); if (m) m.style.display = 'none'; });
+    window.addEventListener('scroll', () => { const m = document.getElementById('themeMenu'); if (m) m.style.display = 'none'; }, true);
+
     function renderSeasonSwitch() {
       const box = document.getElementById('seasonSwitch');
       box.innerHTML = '';
       box.style.position = 'relative';
-      const btn = h('button', 'flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#e10600] text-white font-orbitron font-bold text-xs cursor-pointer', '');
+      const btn = h('button', 'flex items-center gap-1.5 px-3 py-1 rounded-md bg-accent text-white font-orbitron font-bold text-xs cursor-pointer', '');
       btn.type = 'button';
       btn.setAttribute('aria-haspopup', 'listbox');
       btn.appendChild(h('span', '', String(SEASON.year)));
@@ -5414,7 +5487,7 @@ QATAR,Hiro Yuki,6,4`;
       const sel = h('select', 'bg-[#101018] border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-orbitron');
       SEASONS.forEach((s) => { const o = h('option', '', `Season ${s.year}`); o.value = s.year; if (s.year === adminState.year) o.selected = true; sel.appendChild(o); });
       sel.addEventListener('change', () => { adminState.year = Number(sel.value); renderAdmin(); });
-      const run = h('button', 'px-4 py-2 rounded-lg bg-[#e10600] hover:bg-[#ff1801] text-white font-orbitron font-bold text-[11px] tracking-wider uppercase cursor-pointer', adminState.running ? 'Checking…' : 'Run checks');
+      const run = h('button', 'px-4 py-2 rounded-lg bg-accent hover:bg-accenthi text-white font-orbitron font-bold text-[11px] tracking-wider uppercase cursor-pointer', adminState.running ? 'Checking…' : 'Run checks');
       run.addEventListener('click', () => renderAdmin());
       bar.appendChild(sel); bar.appendChild(run);
       host.appendChild(bar);
@@ -5499,13 +5572,13 @@ QATAR,Hiro Yuki,6,4`;
       const card = (num, title, lines, extra) => {
         const c = h('div', 'rounded-xl border border-white/10 bg-[#101018] p-4 mb-3');
         const hd = h('div', 'flex items-center gap-2.5 mb-2');
-        hd.appendChild(h('span', 'w-6 h-6 rounded bg-[#e10600] text-white font-orbitron font-bold text-[11px] flex items-center justify-center shrink-0', String(num)));
+        hd.appendChild(h('span', 'w-6 h-6 rounded bg-accent text-white font-orbitron font-bold text-[11px] flex items-center justify-center shrink-0', String(num)));
         hd.appendChild(h('h3', 'font-orbitron font-bold text-[12px] tracking-wider uppercase text-white', title));
         c.appendChild(hd);
         const ul = h('ul', 'flex flex-col gap-1.5 text-[13px] text-zinc-300 leading-snug');
         lines.forEach((t) => {
           const li = h('li', 'flex gap-2');
-          li.appendChild(h('span', 'text-[#e10600] font-bold shrink-0', '▸'));
+          li.appendChild(h('span', 'text-accent font-bold shrink-0', '▸'));
           li.appendChild(h('span', 'min-w-0', t));
           ul.appendChild(li);
         });
@@ -5660,7 +5733,7 @@ QATAR,Hiro Yuki,6,4`;
       const formBtn = (cls) => {
         return null; // the single Submit button lives in the header
         if (!PREDICTION_FORM_URL) return null;
-        const a = h('a', cls || 'inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#e10600] hover:bg-[#ff1801] text-white font-orbitron font-bold text-[11px] tracking-wider uppercase', 'Submit predictions ↗');
+        const a = h('a', cls || 'inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-accent hover:bg-accenthi text-white font-orbitron font-bold text-[11px] tracking-wider uppercase', 'Submit predictions ↗');
         a.href = PREDICTION_FORM_URL; a.target = '_blank'; a.rel = 'noopener';
         return a;
       };
@@ -5688,12 +5761,12 @@ QATAR,Hiro Yuki,6,4`;
       const trow = h('div', 'flex items-baseline justify-between gap-2 mb-1.5');
       trow.appendChild(h('h2', 'font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase text-white', `${SEASON.year} Season`));
       trow.appendChild(h('span', 'text-xs text-zinc-400 flex-1 text-right min-w-0 truncate', `Round ${gp.id} of ${totalRaces} · ${gp.name}`));
-      const cust = h('button', 'ml-2 px-2.5 py-1 rounded-lg border text-[10px] font-orbitron font-bold tracking-wider uppercase cursor-pointer whitespace-nowrap ' + (homeUi.open ? 'bg-[#e10600] border-[#e10600] text-white' : 'bg-white/5 border-white/15 text-zinc-300 hover:bg-white/10'), '⚙ Customize');
+      const cust = h('button', 'ml-2 px-2.5 py-1 rounded-lg border text-[10px] font-orbitron font-bold tracking-wider uppercase cursor-pointer whitespace-nowrap ' + (homeUi.open ? 'bg-accent border-accent text-white' : 'bg-white/5 border-white/15 text-zinc-300 hover:bg-white/10'), '⚙ Customize');
       cust.addEventListener('click', () => { homeUi.open = !homeUi.open; renderHome(); });
       trow.appendChild(cust);
       top.appendChild(trow);
       const bar = h('div', 'h-1.5 rounded-full bg-white/10 overflow-hidden');
-      const fill = h('div', 'h-full rounded-full bg-gradient-to-r from-[#e10600] to-[#ff6b5e]');
+      const fill = h('div', 'h-full rounded-full bg-gradient-to-r from-accent to-accentsoft');
       fill.style.width = Math.min(100, Math.round((gp.id / Math.max(1, totalRaces)) * 100)) + '%';
       bar.appendChild(fill); top.appendChild(bar);
       wrap.appendChild(top);
@@ -5819,7 +5892,7 @@ QATAR,Hiro Yuki,6,4`;
         const nx = cal.hasSheet ? cal.races.find((r) => r.status === 'next') || cal.races.find((r) => r.status === 'awaiting') : null;
         cardId = 'next'; const c = tile('Next race', ['calendar', 'Calendar']);
         if (nx) {
-          c.appendChild(h('div', 'text-[11px] font-orbitron tracking-wider text-[#e10600]', nx.roundLabel || ''));
+          c.appendChild(h('div', 'text-[11px] font-orbitron tracking-wider text-accent', nx.roundLabel || ''));
           c.appendChild(h('div', 'font-rajdhani font-bold text-2xl leading-tight text-white', nx.name));
           const bits = [];
           if (nx.date) bits.push(fmtDay(nx.date));
@@ -6114,7 +6187,7 @@ QATAR,Hiro Yuki,6,4`;
       // Season pills
       const pills = h('div', 'flex flex-wrap gap-1.5 mb-3');
       seasons.slice().reverse().forEach((x) => {
-        const b = h('button', 'px-3.5 py-1.5 rounded-lg font-orbitron font-bold text-[11px] tracking-wider cursor-pointer border ' + (x.year === S.year ? 'bg-[#e10600] border-[#e10600] text-white' : 'bg-[#101018] border-white/10 text-zinc-300 hover:bg-white/10'), String(x.year));
+        const b = h('button', 'px-3.5 py-1.5 rounded-lg font-orbitron font-bold text-[11px] tracking-wider cursor-pointer border ' + (x.year === S.year ? 'bg-accent border-accent text-white' : 'bg-[#101018] border-white/10 text-zinc-300 hover:bg-white/10'), String(x.year));
         b.addEventListener('click', () => { archiveState.year = x.year; archiveState.player = null; paintArchive(host, seasons); });
         pills.appendChild(b);
       });
@@ -6350,6 +6423,7 @@ QATAR,Hiro Yuki,6,4`;
       });
     })();
 
+    renderThemePicker();
     (function initFromHash() {
       const parts = (location.hash || '').replace('#', '').split('/').filter(Boolean);
       let view = 'home';
