@@ -29,11 +29,25 @@
       var c = getComputedStyle(document.documentElement).getPropertyValue('--' + (v || 'ac')).trim().split(/\s+/);
       return 'rgba(' + c.join(',') + ',' + a + ')';
     }
+    var LOOKS = [
+      { id: 'classic',   name: 'Classic dark' },
+      { id: 'broadcast', name: 'Broadcast' },
+      { id: 'paddock',   name: 'Minimal' }
+    ];
+    function applyLook(id) {
+      if (!LOOKS.some(function (l) { return l.id === id; })) id = 'classic';
+      document.documentElement.setAttribute('data-look', id);
+      return id;
+    }
+    function isLight() { return false; }
+    function isFlat() { return document.documentElement.getAttribute('data-look') === 'paddock'; }
+    function ink(a) { return isLight() ? 'rgba(20,20,30,' + a + ')' : 'rgba(255,255,255,' + a + ')'; }
     try { applyTheme(localStorage.getItem('f1league.theme') || 'ferrari'); } catch (e) { applyTheme('ferrari'); }
+    try { applyLook(localStorage.getItem('f1league.look') || 'classic'); } catch (e) { applyLook('classic'); }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Barlow+Semi+Condensed:ital,wght@0,500;0,600;0,700;1,600;1,700;1,800&family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --f1-red: rgb(var(--ac));
@@ -94,6 +108,88 @@
       height: 2px;
       background: linear-gradient(90deg, rgb(var(--ac)) 0%, rgb(var(--acsoft)) 35%, rgba(255, 255, 255, 0.15) 70%, transparent 100%);
     }
+
+
+    /* ================= LOOK: BROADCAST (TV graphics) ================= */
+    html[data-look="broadcast"] body, html[data-look="broadcast"] .font-orbitron, html[data-look="broadcast"] .font-rajdhani { }
+    html[data-look="broadcast"] .font-orbitron, html[data-look="broadcast"] .font-rajdhani, html[data-look="broadcast"] .nav-btn, html[data-look="broadcast"] .season-btn {
+      font-family: 'Barlow Semi Condensed', 'Titillium Web', sans-serif !important;
+      font-style: italic; font-weight: 800; letter-spacing: 0.05em;
+    }
+    html[data-look="broadcast"] .carbon-bg, html[data-look="broadcast"] body.carbon-bg {
+      background-color: #05060a;
+      background-image:
+        linear-gradient(180deg, rgb(var(--ac)/0.16) 0, transparent 240px),
+        repeating-linear-gradient(115deg, rgba(255,255,255,0.028) 0 2px, transparent 2px 22px);
+      background-size: 100% 100%, 100% 100%;
+    }
+    html[data-look="broadcast"] .carbon-panel {
+      background: linear-gradient(180deg, #121521 0%, #0c0e17 100%);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-left: 4px solid rgb(var(--ac));
+      box-shadow: 0 10px 28px rgba(0,0,0,0.6);
+      border-radius: 2px;
+    }
+    html[data-look="broadcast"] .carbon-panel:not(.f1-header-bar):not(.finale-card) {
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+    }
+    html[data-look="broadcast"] .f1-header-bar { border-left-width: 8px; background: linear-gradient(90deg, #171a29, #0c0e17 60%); }
+    html[data-look="broadcast"] .f1-header-bar::after { height: 4px; background: linear-gradient(90deg, rgb(var(--ac)) 0 30%, #fff 30% 34%, rgb(var(--ac2)) 34% 38%, transparent 38%); }
+    html[data-look="broadcast"] .rounded-xl, html[data-look="broadcast"] .rounded-lg, html[data-look="broadcast"] .rounded-2xl, html[data-look="broadcast"] .rounded-md { border-radius: 2px !important; }
+    html[data-look="broadcast"] .nav-btn { transform: skewX(-12deg); border-radius: 2px; background: #151826; border-color: rgba(255,255,255,0.14); color: #e5e7ee; }
+    html[data-look="broadcast"] .nav-btn.active { background: rgb(var(--ac)); color: #fff; box-shadow: 0 0 0 1px #fff inset; }
+    html[data-look="broadcast"] .bg-accent { box-shadow: none !important; }
+    html[data-look="broadcast"] .text-zinc-500 { color: rgb(var(--ac2)) !important; filter: brightness(1.15); }
+    html[data-look="broadcast"] h1, html[data-look="broadcast"] h2 { text-transform: uppercase; }
+
+    /* ================= LOOK: MINIMAL (Swiss typographic, dark) ================= */
+    html[data-look="paddock"] body { color: #f2efe6; font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; }
+    html[data-look="paddock"] .font-orbitron, html[data-look="paddock"] .font-rajdhani, html[data-look="paddock"] .nav-btn, html[data-look="paddock"] .season-btn {
+      font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif !important;
+      font-weight: 600; letter-spacing: -0.01em; text-transform: none !important; font-style: normal;
+    }
+    html[data-look="paddock"] h1, html[data-look="paddock"] h2 {
+      font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif !important;
+      font-weight: 800; letter-spacing: -0.045em; line-height: 0.95; text-transform: none !important; color: #f2efe6;
+    }
+    html[data-look="paddock"] h1 { font-size: clamp(26px, 3.4vw, 40px) !important; }
+    html[data-look="paddock"] .carbon-bg, html[data-look="paddock"] body.carbon-bg { background-color: #111111; background-image: none; }
+    html[data-look="paddock"] .carbon-panel {
+      background: transparent; border: 0; border-top: 1px solid rgba(242,239,230,0.55);
+      box-shadow: none; border-radius: 0;
+    }
+    html[data-look="paddock"] .f1-header-bar { background: transparent; border: 0; border-top: 0; border-bottom: 2px solid #f2efe6; border-radius: 0; padding-left: 0; padding-right: 0; }
+    html[data-look="paddock"] .f1-header-bar::after, html[data-look="paddock"] #headerStreak { display: none; }
+    html[data-look="paddock"] #logoSecret { background: #f2efe6 !important; color: #111 !important; border-radius: 0 !important; box-shadow: none !important; font-style: normal; font-weight: 800; letter-spacing: -0.05em; }
+    html[data-look="paddock"] .rounded-xl, html[data-look="paddock"] .rounded-lg, html[data-look="paddock"] .rounded-2xl, html[data-look="paddock"] .rounded-md, html[data-look="paddock"] .rounded { border-radius: 0 !important; }
+    html[data-look="paddock"] * { text-shadow: none !important; }
+    html[data-look="paddock"] [class*="shadow-["], html[data-look="paddock"] .shadow-2xl, html[data-look="paddock"] .shadow-lg { box-shadow: none !important; }
+    html[data-look="paddock"] [class*="bg-gradient"] { background-image: none !important; }
+    html[data-look="paddock"] .text-white { color: #f2efe6; }
+    html[data-look="paddock"] .text-zinc-100, html[data-look="paddock"] .text-zinc-200 { color: #e4e1d8; }
+    html[data-look="paddock"] .text-zinc-300 { color: #c9c6bc; }
+    html[data-look="paddock"] .text-zinc-400 { color: #a29f96; }
+    html[data-look="paddock"] .text-zinc-500, html[data-look="paddock"] .text-zinc-600 { color: #85827a; }
+    html[data-look="paddock"] .border-white\/5, html[data-look="paddock"] .border-white\/10, html[data-look="paddock"] .border-white\/15, html[data-look="paddock"] .border-white\/20, html[data-look="paddock"] .border-white\/30 { border-color: rgba(242,239,230,0.2); }
+    html[data-look="paddock"] .bg-white\/5 { background-color: rgba(242,239,230,0.04); }
+    html[data-look="paddock"] .bg-white\/10, html[data-look="paddock"] .hover\:bg-white\/10:hover, html[data-look="paddock"] .bg-white\/12 { background-color: rgba(242,239,230,0.08); }
+    html[data-look="paddock"] .bg-white\/15, html[data-look="paddock"] .bg-white\/20 { background-color: rgba(242,239,230,0.13); }
+    html[data-look="paddock"] [class*="bg-[#10"], html[data-look="paddock"] [class*="bg-[#0f"], html[data-look="paddock"] [class*="bg-[#0d"], html[data-look="paddock"] [class*="bg-[#12"], html[data-look="paddock"] [class*="bg-[#14"], html[data-look="paddock"] [class*="bg-[#17"], html[data-look="paddock"] [class*="bg-[#18"], html[data-look="paddock"] [class*="bg-[#1b"], html[data-look="paddock"] [class*="bg-[#1d"], html[data-look="paddock"] [class*="bg-[#22"] { background-color: #181818 !important; }
+    html[data-look="paddock"] [class*="border-orange-"], html[data-look="paddock"] [class*="border-amber-"], html[data-look="paddock"] [class*="border-emerald-"], html[data-look="paddock"] [class*="border-teal-"], html[data-look="paddock"] [class*="border-sky-"] { border-color: rgba(242,239,230,0.25) !important; }
+    html[data-look="paddock"] [class*="bg-orange-"], html[data-look="paddock"] [class*="bg-amber-"], html[data-look="paddock"] [class*="bg-emerald-"], html[data-look="paddock"] [class*="bg-teal-"], html[data-look="paddock"] [class*="bg-sky-"] { background-color: #181818 !important; }
+    html[data-look="paddock"] [class*="via-[#1b"] { background-image: none !important; background-color: #1c1c1c !important; }
+    /* buttons: solid cream, square */
+    html[data-look="paddock"] [class*="bg-accent"].text-white { background: #f2efe6 !important; color: #111 !important; border-color: #f2efe6 !important; border-radius: 0 !important; }
+    html[data-look="paddock"] [class*="bg-accent"].text-white:hover { background: #fff !important; }
+    html[data-look="paddock"] [class*="bg-accent"] .text-white { color: #111; }
+    html[data-look="paddock"] #seasonSwitch > button { background: #f2efe6 !important; color: #111 !important; border-radius: 0 !important; }
+    html[data-look="paddock"] .rounded-full:not([class*="w-"]):not([class*="h-1"]):not([class*="h-2"]):not([class*="h-3"]) { border-radius: 0 !important; }
+    /* navigation: plain words, underline for the current one */
+    html[data-look="paddock"] .nav-btn { background: transparent !important; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; color: #85827a !important; padding-left: 0; padding-right: 0; margin-right: 18px; font-size: 14px; }
+    html[data-look="paddock"] .nav-btn:hover { color: #f2efe6 !important; }
+    html[data-look="paddock"] .nav-btn.active { background: transparent !important; color: #f2efe6 !important; border-bottom-color: #f2efe6 !important; box-shadow: none !important; }
+    html[data-look="paddock"] .text-accentsoft { color: #f2efe6; }
+    html[data-look="paddock"] ::-webkit-scrollbar-thumb { background: rgba(242,239,230,0.3); }
 
     .checkered-strip {
       background-image:
@@ -1750,11 +1846,11 @@ QATAR,Hiro Yuki,6,4`;
         row.style.transform = `translateY(${index * rowHeight}px)`;
 
         if (entry.rank === 1) {
-          row.style.background = 'linear-gradient(90deg, rgba(251,191,36,0.22) 0%, rgba(28,28,38,0.96) 100%)';
+          row.style.background = isFlat() ? 'rgba(242,239,230,0.07)' : 'linear-gradient(90deg, rgba(251,191,36,0.22) 0%, rgba(28,28,38,0.96) 100%)';
           row.style.borderColor = 'rgba(251,191,36,0.45)';
         } else {
-          row.style.background = 'rgba(24, 24, 34, 0.92)';
-          row.style.borderColor = 'rgba(255, 255, 255, 0.05)';
+          row.style.background = isFlat() ? 'rgba(0,0,0,0)' : 'rgba(24, 24, 34, 0.92)';
+          row.style.borderColor = ink(0.05);
         }
 
         const posBadge = row.querySelector('.pos-badge');
@@ -1959,7 +2055,7 @@ QATAR,Hiro Yuki,6,4`;
       ctx.save();
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      ctx.font = '700 11px "Orbitron", sans-serif';
+      ctx.font = `700 11px ${CF.d}`;
 
       for (let val = 0; val <= maxTick; val += yStep) {
         const y = getY(val);
@@ -1967,10 +2063,10 @@ QATAR,Hiro Yuki,6,4`;
         ctx.beginPath();
         ctx.moveTo(padLeft, y);
         ctx.lineTo(padLeft + plotW, y);
-        ctx.strokeStyle = val === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.065)';
+        ctx.strokeStyle = val === 0 ? ink(0.22) : ink(isLight() ? 0.09 : 0.065);
         ctx.lineWidth = val === 0 ? 1.5 : 1;
         ctx.stroke();
-        ctx.fillStyle = 'rgba(161, 161, 170, 0.85)';
+        ctx.fillStyle = isLight() ? 'rgba(80,80,92,0.95)' : 'rgba(161, 161, 170, 0.85)';
         ctx.fillText(String(val), padLeft - 10, y);
       }
 
@@ -1978,8 +2074,8 @@ QATAR,Hiro Yuki,6,4`;
       ctx.translate(13, padTop + plotH / 2);
       ctx.rotate(-Math.PI / 2);
       ctx.textAlign = 'center';
-      ctx.font = '700 10px "Orbitron", sans-serif';
-      ctx.fillStyle = 'rgba(161, 161, 170, 0.55)';
+      ctx.font = `700 10px ${CF.d}`;
+      ctx.fillStyle = isLight() ? 'rgba(80,80,92,0.7)' : 'rgba(161, 161, 170, 0.55)';
       ctx.fillText('SEASONAL POINTS', 0, 0);
       ctx.restore();
 
@@ -1993,7 +2089,7 @@ QATAR,Hiro Yuki,6,4`;
         ctx.beginPath();
         ctx.moveTo(x, padTop);
         ctx.lineTo(x, padTop + plotH);
-        ctx.strokeStyle = isCurrent ? acRGBA(0.45) : isPassed ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.025)';
+        ctx.strokeStyle = isCurrent ? acRGBA(0.45) : isPassed ? ink(0.06) : ink(0.025);
         ctx.lineWidth = isCurrent ? 1.5 : 1;
         ctx.stroke();
 
@@ -2009,12 +2105,12 @@ QATAR,Hiro Yuki,6,4`;
         const showLabel = labelStep === 1 || isCurrent || (idx % labelStep === 0 && Math.abs(idx - currentRoundFloor) >= Math.ceil(labelStep / 2) + 0);
         if (!showLabel) return;
         ctx.textAlign = 'center';
-        ctx.font = isCurrent ? '800 10px "Orbitron", sans-serif' : '600 9.5px "Orbitron", sans-serif';
-        ctx.fillStyle = isCurrent ? '#ff3b30' : isPassed ? '#e4e4e7' : '#52525b';
+        ctx.font = isCurrent ? `800 10px ${CF.d}` : `600 9.5px ${CF.d}`;
+        ctx.fillStyle = isCurrent ? acRGBA(1) : isPassed ? (isLight() ? '#1f1f29' : '#e4e4e7') : (isLight() ? '#a1a1aa' : '#52525b');
         ctx.fillText(gp.short, x, padTop + plotH + 16);
 
-        ctx.font = '600 8.5px "Rajdhani", sans-serif';
-        ctx.fillStyle = isCurrent ? '#fca5a5' : '#71717a';
+        ctx.font = `600 8.5px ${CF.n}`;
+        ctx.fillStyle = isCurrent ? acRGBA(0.85) : '#71717a';
         ctx.fillText(`R${gp.id}`, x, padTop + plotH + 29);
       });
       ctx.restore();
@@ -2023,8 +2119,8 @@ QATAR,Hiro Yuki,6,4`;
       if (currentRoundFloor < 0) {
         ctx.save();
         ctx.textAlign = 'center';
-        ctx.font = '800 14px "Orbitron", sans-serif';
-        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.font = `800 14px ${CF.d}`;
+        ctx.fillStyle = ink(0.35);
         const first = GRAND_PRIX_LIST[0];
         ctx.fillText(
           first ? `LIGHTS OUT • INITIALIZING ROUND 01 ${first.name.toUpperCase()}...` : (SEASON_EMPTY ? `${SEASON.year} SEASON NOT STARTED • NO RACES YET` : 'LOADING TELEMETRY...'),
@@ -2092,10 +2188,10 @@ QATAR,Hiro Yuki,6,4`;
         if (isLeader && !isDimmed) {
           const pulse = 0.55 + 0.45 * Math.sin(nowMs / 280);
           ctx.shadowColor = driver.color;
-          ctx.shadowBlur = 12 + pulse * 10;
+          ctx.shadowBlur = isFlat() ? 0 : 12 + pulse * 10;
         } else if (isFocused) {
           ctx.shadowColor = driver.color;
-          ctx.shadowBlur = 14;
+          ctx.shadowBlur = isFlat() ? 0 : 14;
         }
 
         ctx.beginPath();
@@ -2132,10 +2228,10 @@ QATAR,Hiro Yuki,6,4`;
             ctx.fillStyle = driver.color;
             ctx.fill();
             ctx.lineWidth = 1.2;
-            ctx.strokeStyle = '#0b0b0f';
+            ctx.strokeStyle = isLight() ? '#ffffff' : '#0b0b0f';
             ctx.stroke();
           } else {
-            ctx.fillStyle = '#0b0b0f';
+            ctx.fillStyle = isLight() ? '#ffffff' : '#0b0b0f';
             ctx.fill();
             ctx.lineWidth = 1.5;
             ctx.strokeStyle = driver.color;
@@ -2145,7 +2241,7 @@ QATAR,Hiro Yuki,6,4`;
 
         ctx.beginPath();
         ctx.arc(tipX, tipY, isLeader || isFocused ? 5.2 : 3.6, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = isLight() ? '#ffffff' : '#ffffff';
         ctx.fill();
         ctx.lineWidth = 2;
         ctx.strokeStyle = driver.color;
@@ -2219,7 +2315,7 @@ QATAR,Hiro Yuki,6,4`;
           ctx.beginPath();
           ctx.moveTo(lbl.x + 3, lbl.rawY);
           ctx.lineTo(labelX - 2, lbl.y);
-          ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+          ctx.strokeStyle = ink(0.22);
           ctx.lineWidth = 0.9;
           ctx.stroke();
         }
@@ -2235,13 +2331,13 @@ QATAR,Hiro Yuki,6,4`;
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = '#fde68a';
+          ctx.fillStyle = isLight() ? '#78350f' : '#fde68a';
           ctx.textBaseline = 'middle';
           ctx.fillText(text, labelX + 1, lbl.y + 0.5);
         } else {
           const text = isCompact ? `${lbl.shortTag} ${lbl.points}` : `${lbl.name} · ${lbl.points}`;
           ctx.font = lbl.isFocused ? '700 10.5px "Titillium Web", sans-serif' : '600 10px "Titillium Web", sans-serif';
-          ctx.fillStyle = lbl.isFocused ? '#ffffff' : lbl.color;
+          ctx.fillStyle = lbl.isFocused ? (isLight() ? '#000000' : '#ffffff') : lbl.color;
           ctx.textBaseline = 'middle';
           ctx.fillText(text, labelX, lbl.y);
         }
@@ -5119,6 +5215,11 @@ QATAR,Hiro Yuki,6,4`;
       document.querySelectorAll('.season-year').forEach((e) => { e.textContent = SEASON.year; });
     }
 
+    // Font stacks the chart canvas uses, by look.
+    const CF = {
+      get d() { const l = document.documentElement.getAttribute('data-look'); return l === 'broadcast' ? '"Barlow Semi Condensed", sans-serif' : l === 'paddock' ? '"Inter Tight", sans-serif' : '"Orbitron", sans-serif'; },
+      get n() { const l = document.documentElement.getAttribute('data-look'); return l === 'broadcast' ? '"Barlow Semi Condensed", sans-serif' : l === 'paddock' ? '"Inter Tight", sans-serif' : '"Rajdhani", sans-serif'; }
+    };
     function renderThemePicker() {
       const box = document.getElementById('themePicker');
       box.innerHTML = '';
@@ -5132,7 +5233,22 @@ QATAR,Hiro Yuki,6,4`;
       btn.appendChild(h('span', '', 'Theme'));
       const menu = h('div', 'rounded-lg border border-white/15 bg-[#12121a] shadow-2xl overflow-hidden', '');
       menu.id = 'themeMenu';
-      menu.style.cssText = 'display:none;position:fixed;min-width:170px;z-index:200';
+      menu.style.cssText = 'display:none;position:fixed;min-width:190px;max-height:80vh;overflow-y:auto;z-index:200';
+      const curLook = (function () { try { return localStorage.getItem('f1league.look') || 'classic'; } catch (e) { return 'classic'; } })();
+      menu.appendChild(h('div', 'px-3 pt-2 pb-1 font-orbitron text-[9px] tracking-widest text-zinc-500 uppercase', 'Style'));
+      LOOKS.forEach((l) => {
+        const it = h('button', 'flex items-center gap-2.5 w-full text-left px-3 py-2 font-rajdhani text-sm font-bold cursor-pointer ' + (l.id === curLook ? 'bg-white/10 text-white' : 'text-zinc-300 hover:bg-white/10'), (l.id === curLook ? '● ' : '○ ') + l.name);
+        it.type = 'button';
+        it.addEventListener('click', (e) => {
+          e.stopPropagation();
+          applyLook(l.id);
+          try { localStorage.setItem('f1league.look', l.id); } catch (err) { /* not saved */ }
+          menu.style.display = 'none';
+          renderThemePicker();
+        });
+        menu.appendChild(it);
+      });
+      menu.appendChild(h('div', 'px-3 pt-2 pb-1 mt-1 border-t border-white/10 font-orbitron text-[9px] tracking-widest text-zinc-500 uppercase', 'Team colour'));
       THEMES.forEach((t) => {
         const it = h('button', 'flex items-center gap-2.5 w-full text-left px-3 py-2 font-rajdhani text-sm font-bold cursor-pointer ' + (t.id === cur ? 'bg-white/10 text-white' : 'text-zinc-300 hover:bg-white/10'), '');
         it.type = 'button';
@@ -5155,7 +5271,7 @@ QATAR,Hiro Yuki,6,4`;
         if (menu.style.display !== 'none') { menu.style.display = 'none'; return; }
         const r = btn.getBoundingClientRect();
         menu.style.top = (r.bottom + 6) + 'px';
-        menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 178)) + 'px';
+        menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 198)) + 'px';
         menu.style.display = 'block';
       });
       box.appendChild(btn);
