@@ -248,17 +248,6 @@
           <span id="roundNameDisplay" class="font-orbitron font-extrabold text-sm text-white tracking-wide uppercase truncate max-w-[220px] sm:max-w-[300px]">GRID FORMATION</span>
           <div class="w-6 h-6 rounded checkered-strip border border-white/15 opacity-75 shrink-0"></div>
         </div>
-          <div class="flex items-center gap-3 text-zinc-400 text-[11px]">
-            <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-white inline-block"></span>
-              <span>Recorded Race Result</span>
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full border-2 border-zinc-400 bg-[#14141c] inline-block"></span>
-              <span>Carried-Forward Total (DNS/Absent)</span>
-            </span>
-          </div>
-
           <div class="flex items-center gap-2">
             <a href="https://forms.gle/bTsqmT1jL5RV6xr27" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-md text-[11px] font-orbitron font-bold uppercase tracking-wider bg-[#e10600] hover:bg-[#ff1812] text-white border border-red-400/40 transition shadow-[0_0_12px_rgba(225,6,0,0.4)] no-underline">Submit Predictions ↗</a>
             <button id="toggleTop10Btn" class="px-2.5 py-1 rounded-md text-[11px] font-rajdhani font-bold uppercase tracking-wider bg-white/5 hover:bg-white/10 text-zinc-300 border border-white/10 transition">
@@ -275,6 +264,9 @@
 
         <div id="chartWrapper" class="relative w-full flex-1 min-h-[320px] lg:min-h-0 overflow-hidden">
           <canvas id="telemetryCanvas" class="w-full h-full block rounded-lg cursor-crosshair"></canvas>
+          <div id="playOverlay" style="display:none;position:absolute;left:62px;top:10px;justify-content:flex-start;pointer-events:none;z-index:10">
+            <button id="playOverlayBtn" class="flex items-center gap-2 bg-[#e10600] hover:bg-[#ff1812] text-white font-orbitron font-bold text-[11px] px-4 py-2 rounded-full tracking-wider uppercase shadow-[0_0_24px_rgba(225,6,0,0.55)] cursor-pointer" style="pointer-events:auto;white-space:nowrap">▶ Play season</button>
+          </div>
 
           <div id="chartTooltip" class="pointer-events-none hidden absolute z-20 bg-[#0d0d14]/95 border border-white/20 rounded-lg px-3 py-2 shadow-2xl backdrop-blur-md text-xs min-w-[205px]">
             <div class="flex items-center gap-2 border-b border-white/10 pb-1 mb-1">
@@ -298,6 +290,11 @@
               <span id="ttStatus" class="font-semibold"></span>
             </div>
           </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 mt-1 border-t border-white/10 text-zinc-500 text-[10px] shrink-0">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-white inline-block"></span>Race result</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full border-2 border-zinc-400 bg-[#14141c] inline-block"></span>Carried-forward total (absent)</span>
+          <span class="ml-auto hidden sm:inline">Tap a line or player to focus</span>
         </div>
       </section>
 
@@ -333,33 +330,25 @@
     </main>
 
     <!-- BOTTOM CONTROLS -->
-    <footer class="carbon-panel rounded-xl px-3.5 py-2 sm:px-5 sm:py-2.5 flex flex-col xl:flex-row items-center justify-between gap-2.5 shrink-0">
-      <div class="flex items-center gap-2 flex-wrap justify-center">
-        <button id="playPauseBtn" class="flex items-center gap-2 bg-[#e10600] hover:bg-[#ff1812] text-white font-orbitron font-bold text-xs px-4 py-2 rounded-lg tracking-wider uppercase transition shadow-[0_0_16px_rgba(225,6,0,0.4)] cursor-pointer">
-          <span id="playPauseIcon">❚❚</span>
-          <span id="playPauseLabel">PAUSE</span>
+    <footer class="carbon-panel rounded-xl px-3.5 py-3 sm:px-5 flex flex-col gap-2.5 shrink-0">
+      <div class="flex items-center gap-3 flex-wrap">
+        <button id="playPauseBtn" class="flex items-center gap-2 bg-[#e10600] hover:bg-[#ff1812] text-white font-orbitron font-bold text-xs px-4 py-2.5 rounded-full tracking-wider uppercase transition shadow-[0_0_16px_rgba(225,6,0,0.4)] cursor-pointer">
+          <span id="playPauseIcon">▶</span>
+          <span id="playPauseLabel">PLAY</span>
         </button>
-
-        <button id="stepBackBtn" title="Previous Grand Prix" class="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/12 border border-white/10 text-zinc-200 font-orbitron text-xs font-bold transition cursor-pointer">
-          ◀ PREV
-        </button>
-
-        <button id="stepForwardBtn" title="Next Grand Prix" class="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/12 border border-white/10 text-zinc-200 font-orbitron text-xs font-bold transition cursor-pointer">
-          NEXT ▶
-        </button>
-
-        <button id="restartBtn" title="Restart from Round 0" class="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/12 border border-white/10 text-zinc-300 font-orbitron text-xs font-bold transition cursor-pointer">
-          ↺ RESTART
-        </button>
-
-        <div class="flex items-center bg-[#0f0f16] border border-white/10 rounded-lg p-0.5 ml-1">
-          <button data-speed="0.5" class="speed-btn px-2.5 py-1 rounded-md font-orbitron text-[11px] font-bold text-zinc-400 hover:text-white transition cursor-pointer">0.5x</button>
-          <button data-speed="1" class="speed-btn px-2.5 py-1 rounded-md font-orbitron text-[11px] font-bold bg-white/15 text-white transition cursor-pointer">1x</button>
-          <button data-speed="2" class="speed-btn px-2.5 py-1 rounded-md font-orbitron text-[11px] font-bold text-zinc-400 hover:text-white transition cursor-pointer">2x</button>
+        <div class="flex items-center gap-1">
+          <button id="stepBackBtn" title="Previous Grand Prix" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/12 border border-white/10 text-zinc-200 font-orbitron text-xs font-bold transition cursor-pointer">◀</button>
+          <button id="stepForwardBtn" title="Next Grand Prix" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/12 border border-white/10 text-zinc-200 font-orbitron text-xs font-bold transition cursor-pointer">▶</button>
+          <button id="restartBtn" title="Restart from the start" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/12 border border-white/10 text-zinc-300 font-orbitron text-xs font-bold transition cursor-pointer">↺</button>
+        </div>
+        <div class="flex items-center bg-[#0f0f16] border border-white/10 rounded-full p-0.5 ml-auto">
+          <button data-speed="0.5" class="speed-btn px-2.5 py-1 rounded-full font-orbitron text-[11px] font-bold text-zinc-400 hover:text-white transition cursor-pointer">0.5x</button>
+          <button data-speed="1" class="speed-btn px-2.5 py-1 rounded-full font-orbitron text-[11px] font-bold bg-white/15 text-white transition cursor-pointer">1x</button>
+          <button data-speed="2" class="speed-btn px-2.5 py-1 rounded-full font-orbitron text-[11px] font-bold text-zinc-400 hover:text-white transition cursor-pointer">2x</button>
         </div>
       </div>
-
-      <div id="roundPillsContainer" class="flex items-center gap-1 flex-wrap justify-center"></div>
+      <input id="roundScrubber" type="range" min="0" max="0" step="1" value="0" aria-label="Jump to round" style="width:100%;accent-color:#e10600;cursor:pointer">
+      <div id="roundPillsContainer" class="flex items-center gap-1 overflow-x-auto pb-1" style="scrollbar-width:thin"></div>
     </footer>
     </div>
 
@@ -639,6 +628,7 @@
         finale: 'ABU DHABI',       // last race, only if there is no calendar tab
         maxPointsPerRace: 25
       },
+      
     ];
     SEASONS.sort((x, y) => x.year - y.year);
 
@@ -1260,7 +1250,7 @@ QATAR,Hiro Yuki,6,4`;
 
     const state = {
       progress: -1,
-      isPlaying: true,
+      isPlaying: false,
       speedMultiplier: 1,
       lastRenderedRoundInt: -1,
       displayedYMax: 20,
@@ -1457,20 +1447,22 @@ QATAR,Hiro Yuki,6,4`;
       SEASON_EMPTY = GRAND_PRIX_LIST.length === 0;
       DRIVER_BY_NAME = new Map(ALL_DRIVERS.map((d) => [d.name, d]));
 
-      state.progress = -1;
+      // Never auto-play: open on the latest state, paused, with a Play button.
+      state.progress = SEASON_EMPTY ? -1 : LAST;
       state.lastRenderedRoundInt = -1;
       state.displayedYMax = 20;
       state.selectedDriver = null;
       state.hoveredDriver = null;
       state.finaleShownForSeason = false;
-      state.isPlaying = !SEASON_EMPTY;
+      state.isPlaying = false;
 
       hideFinale();
       openFinaleBtn.classList.add('hidden');
       buildUI();
       syncHighlightUI();
       updatePlayButtonUI();
-      updateRoundUI(-1);
+      updateRoundUI(SEASON_EMPTY ? -1 : LAST);
+      if (!SEASON_EMPTY && finaleReached()) openFinaleBtn.classList.remove('hidden');
       ROOKIES = new Set();
       ROTY = null;
       renderDataViews();
@@ -1571,9 +1563,11 @@ QATAR,Hiro Yuki,6,4`;
         playPauseIcon.textContent = '❚❚';
         playPauseLabel.textContent = 'PAUSE';
       } else {
-        playPauseIcon.textContent = '▶';
-        playPauseLabel.textContent = state.progress >= LAST ? 'REPLAY' : 'PLAY';
+        playPauseIcon.textContent = state.progress >= LAST ? '↺' : '▶';
+        playPauseLabel.textContent = state.progress >= LAST ? 'REPLAY SEASON' : 'PLAY';
       }
+      const ov = document.getElementById('playOverlay');
+      if (ov) ov.style.display = (!state.isPlaying && GRAND_PRIX_LIST.length > 1 && state.progress >= LAST) ? 'flex' : 'none';
     }
 
     playPauseBtn.addEventListener('click', () => {
@@ -1600,6 +1594,12 @@ QATAR,Hiro Yuki,6,4`;
     });
 
     restartBtn.addEventListener('click', restartSeason);
+    document.getElementById('playOverlayBtn').addEventListener('click', () => playPauseBtn.click());
+    const roundScrubber = document.getElementById('roundScrubber');
+    roundScrubber.addEventListener('input', () => {
+      if (!GRAND_PRIX_LIST.length) return;
+      jumpToRound(parseInt(roundScrubber.value, 10));
+    });
 
     function restartSeason() {
       hideFinale();
@@ -1688,6 +1688,8 @@ QATAR,Hiro Yuki,6,4`;
     function updateRoundUI(roundIdx) {
       const total = GRAND_PRIX_LIST.length;
 
+      const scr = document.getElementById('roundScrubber');
+      if (scr) { scr.max = Math.max(0, total - 1); scr.value = Math.max(0, roundIdx); scr.disabled = total < 2; }
       pillButtons.forEach((btn, idx) => {
         if (roundIdx < 0) {
           btn.className = 'px-2 py-1 rounded text-[10px] sm:text-[11px] font-orbitron font-bold transition border border-white/10 bg-[#12121a] text-zinc-500 cursor-pointer';
