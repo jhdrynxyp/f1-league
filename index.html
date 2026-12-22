@@ -191,6 +191,67 @@
     html[data-look="paddock"] .text-accentsoft { color: #f2efe6; }
     html[data-look="paddock"] ::-webkit-scrollbar-thumb { background: rgba(242,239,230,0.3); }
 
+    /* ================= POLISH + MOTION ================= */
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    ::selection { background: rgb(var(--ac) / 0.45); color: #fff; }
+    :focus-visible { outline: 2px solid rgb(var(--acsoft)); outline-offset: 2px; border-radius: 6px; }
+    button, a, .nav-btn, input[type=range] { transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, opacity .18s ease; }
+    button:not(:disabled):active, a.rounded-lg:active, .nav-btn:active { transform: scale(.96); }
+    button:not(:disabled):hover { transform: translateY(-1px); }
+    .nav-btn:hover { transform: translateY(-1px); }
+
+    @keyframes mvIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes mvFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes mvPop { from { opacity: 0; transform: translateY(-6px) scale(.96); } to { opacity: 1; transform: none; } }
+    @keyframes mvScaleIn { from { opacity: 0; transform: translateY(24px) scale(.95); } to { opacity: 1; transform: none; } }
+    @keyframes mvRise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    @keyframes mvDrop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+
+    /* page entrance + staggered children (restarts each time a tab is shown) */
+    .view-pane { animation: mvFade .35s ease both; }
+    .view-pane > *, .view-pane > div > * { animation: mvIn .5s cubic-bezier(.2,.8,.2,1) both; }
+    .view-pane > *:nth-child(2), .view-pane > div > *:nth-child(2) { animation-delay: .06s; }
+    .view-pane > *:nth-child(3), .view-pane > div > *:nth-child(3) { animation-delay: .12s; }
+    .view-pane > *:nth-child(4), .view-pane > div > *:nth-child(4) { animation-delay: .18s; }
+    .view-pane > *:nth-child(5), .view-pane > div > *:nth-child(5) { animation-delay: .24s; }
+    .view-pane > *:nth-child(n+6), .view-pane > div > *:nth-child(n+6) { animation-delay: .3s; }
+    .view-pane tbody tr { animation: mvIn .45s cubic-bezier(.2,.8,.2,1) both; }
+    .view-pane tbody tr:nth-child(2) { animation-delay: .03s; } .view-pane tbody tr:nth-child(3) { animation-delay: .06s; }
+    .view-pane tbody tr:nth-child(4) { animation-delay: .09s; } .view-pane tbody tr:nth-child(5) { animation-delay: .12s; }
+    .view-pane tbody tr:nth-child(6) { animation-delay: .15s; } .view-pane tbody tr:nth-child(7) { animation-delay: .18s; }
+    .view-pane tbody tr:nth-child(8) { animation-delay: .21s; } .view-pane tbody tr:nth-child(n+9) { animation-delay: .24s; }
+
+    /* header and tabs on load */
+    .f1-header-bar { animation: mvFade .6s ease both; position: relative; z-index: 100; }
+    #viewNav { animation: mvFade .7s .15s ease both; }
+
+    /* dropdowns, menus, overlays */
+    #themeMenu, #seasonSwitch [role=listbox] { animation: mvPop .18s ease both; transform-origin: top center; }
+    #finaleOverlay > div { animation: mvScaleIn .55s cubic-bezier(.2,.8,.2,1) both; }
+    #finaleP2Name, #finaleP3Name, #finaleChampionName { animation: mvFade .6s .5s ease both; }
+    #finaleOverlay [style*="height:96px"], #finaleOverlay [style*="height:136px"], #finaleOverlay [style*="height:72px"] { transform-origin: bottom; animation: mvRise .7s cubic-bezier(.2,.8,.2,1) both; }
+    #finaleOverlay [style*="height:96px"] { animation-delay: .25s; }
+    #finaleOverlay [style*="height:136px"] { animation-delay: .45s; }
+    #finaleOverlay [style*="height:72px"] { animation-delay: .1s; }
+    #finaleTop8Grid > * { animation: mvIn .45s ease both; animation-delay: .9s; }
+
+    /* gentle hover on cards and rows */
+    .view-pane .rounded-lg.border, .view-pane .rounded-xl.border { transition: border-color .2s ease, background-color .2s ease, transform .25s cubic-bezier(.2,.8,.2,1); }
+    .view-pane .rounded-lg.border:hover, .view-pane .rounded-xl.border:hover { border-color: rgb(var(--ac) / 0.45); }
+    .view-pane tbody tr { transition: background-color .15s ease; }
+    .view-pane tbody tr:hover { background-color: rgb(var(--ac) / 0.07); }
+
+    /* the live dot and progress bars */
+    #roundScrubber { transition: none; }
+    [style*="transition: width"], .progress-fill { transition: width .8s cubic-bezier(.2,.8,.2,1) !important; }
+    @keyframes softPulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+    .animate-pulse { animation: softPulse 2s ease-in-out infinite !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+
     .checkered-strip {
       background-image:
         linear-gradient(45deg, rgba(255, 255, 255, 0.14) 25%, transparent 25%),
